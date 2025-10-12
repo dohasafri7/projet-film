@@ -1,0 +1,4 @@
+package ma.emsi.film.domain.dto.User;
+
+public class UserReadDTO {
+}

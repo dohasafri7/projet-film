@@ -1,0 +1,4 @@
+package ma.emsi.film.mapper;
+
+public interface RecommendationMapper {
+}

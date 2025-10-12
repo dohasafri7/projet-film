@@ -1,0 +1,43 @@
+package ma.emsi.film.service;
+
+import ma.emsi.film.domain.dto.ReviewDTO;
+import ma.emsi.film.domain.entity.Review;
+import ma.emsi.film.mapper.ReviewMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class ReviewServiceImpl implements ReviewService {
+    
+    @Autowired
+    private ReviewRepository reviewRepository;
+    
+    @Autowired
+    private ReviewMapper reviewMapper;
+    
+    @Override
+    public List<ReviewDTO> getReviewsByMediaId(Long mediaId) {
+        List<Review> reviews = reviewRepository.findByMediaId(mediaId);
+        return reviews.stream()
+                .map(reviewMapper::toDTO)
+                .collect(Collectors.toList());
+    }
+    
+    @Override
+    public List<ReviewDTO> getReviewsByUserId(Long userId) {
+        List<Review> reviews = reviewRepository.findByUserId(userId);
+        return reviews.stream()
+                .map(reviewMapper::toDTO)
+                .collect(Collectors.toList());
+    }
+    
+    @Override
+    public ReviewDTO createReview(ReviewDTO dto) {
+        Review review = reviewMapper.toEntity(dto);
+        Review savedReview = reviewRepository.save(review);
+        return reviewMapper.toDTO(savedReview);
+    }
+}

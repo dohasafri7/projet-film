@@ -1,0 +1,4 @@
+package ma.emsi.film.domain.dto.Media;
+
+public class MediaReadDTO {
+}

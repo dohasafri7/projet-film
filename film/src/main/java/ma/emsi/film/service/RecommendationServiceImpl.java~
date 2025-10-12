@@ -1,0 +1,64 @@
+package ma.emsi.film.service;
+
+import ma.emsi.film.domain.dto.RecommendationDTO;
+import ma.emsi.film.domain.entity.Media;
+import ma.emsi.film.domain.entity.Recommendation;
+import ma.emsi.film.mapper.MediaMapper;
+import ma.emsi.film.mapper.RecommendationMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Service
+public class RecommendationServiceImpl implements RecommendationService {
+    
+    @Autowired
+    private RecommendationRepository recommendationRepository;
+    
+    @Autowired
+    private MediaRepository mediaRepository;
+    
+    @Autowired
+    private RecommendationMapper recommendationMapper;
+    
+    @Autowired
+    private MediaMapper mediaMapper;
+    
+    @Override
+    public RecommendationDTO getRecommendationsByUserId(Long userId) {
+        Optional<Recommendation> recommendation = recommendationRepository.findByUserId(userId);
+        
+        if (recommendation.isPresent()) {
+            return recommendationMapper.toDTO(recommendation.get());
+        } else {
+            // Si aucune recommandation n'existe, générer de nouvelles recommandations
+            return generateRecommendations(userId);
+        }
+    }
+    
+    @Override
+    public RecommendationDTO generateRecommendations(Long userId) {
+        // Algorithme simple de recommandation basé sur les genres populaires
+        List<Media> allMedia = mediaRepository.findAll();
+        
+        // Pour cet exemple, on prend les 5 premiers médias comme recommandations
+        List<Media> recommendedMedia = allMedia.stream()
+                .limit(5)
+                .collect(Collectors.toList());
+        
+        // Supprimer l'ancienne recommandation s'il y en a une
+        recommendationRepository.findByUserId(userId).ifPresent(recommendationRepository::delete);
+        
+        // Créer une nouvelle recommandation
+        Recommendation recommendation = new Recommendation();
+        recommendation.setUserId(userId);
+        recommendation.setRecommendedMedia(recommendedMedia);
+        
+        Recommendation savedRecommendation = recommendationRepository.save(recommendation);
+        
+        return recommendationMapper.toDTO(savedRecommendation);
+    }
+}

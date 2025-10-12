@@ -1,0 +1,64 @@
+package ma.emsi.film.service;
+
+import ma.emsi.film.domain.dto.MediaDTO;
+import ma.emsi.film.domain.entity.Media;
+import ma.emsi.film.mapper.MediaMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class MediaServiceImpl implements MediaService {
+    
+    @Autowired
+    private MediaRepository mediaRepository;
+    
+    @Autowired
+    private MediaMapper mediaMapper;
+    
+    @Override
+    public List<MediaDTO> getAllMedia() {
+        List<Media> media = mediaRepository.findAll();
+        return media.stream()
+                .map(mediaMapper::toDTO)
+                .collect(Collectors.toList());
+    }
+    
+    @Override
+    public MediaDTO getMediaById(Long id) {
+        Media media = mediaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Media not found with id: " + id));
+        return mediaMapper.toDTO(media);
+    }
+    
+    @Override
+    public MediaDTO createMedia(MediaDTO dto) {
+        Media media = mediaMapper.toEntity(dto);
+        Media savedMedia = mediaRepository.save(media);
+        return mediaMapper.toDTO(savedMedia);
+    }
+    
+    @Override
+    public MediaDTO updateMedia(Long id, MediaDTO dto) {
+        Media existingMedia = mediaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Media not found with id: " + id));
+        
+        existingMedia.setTitle(dto.getTitle());
+        existingMedia.setType(dto.getType());
+        existingMedia.setGenre(dto.getGenre());
+        existingMedia.setDescription(dto.getDescription());
+        
+        Media updatedMedia = mediaRepository.save(existingMedia);
+        return mediaMapper.toDTO(updatedMedia);
+    }
+    
+    @Override
+    public void deleteMedia(Long id) {
+        if (!mediaRepository.existsById(id)) {
+            throw new RuntimeException("Media not found with id: " + id);
+        }
+        mediaRepository.deleteById(id);
+    }
+}
